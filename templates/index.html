@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan AI | Brain Tumor Detection</title>
+
+    <!-- Google Fonts: Inter and Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Premium Custom CSS -->
+    <style>
+        :root {
+            --bg-color: #0c091f;
+            --primary-glow: #8b5cf6;
+            --secondary-glow: #06b6d4;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.12) 0%, transparent 40%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            font-family: "Inter", sans-serif;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: "Outfit", sans-serif;
+        }
+
+        /* Ambient background glow orbs */
+        .glow-orb-1 {
+            position: absolute;
+            top: 20%;
+            left: 15%;
+            width: 350px;
+            height: 350px;
+            background: var(--primary-glow);
+            filter: blur(150px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-orb-2 {
+            position: absolute;
+            bottom: 20%;
+            right: 15%;
+            width: 350px;
+            height: 350px;
+            background: var(--secondary-glow);
+            filter: blur(150px);
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 950px;
+            padding: 0 20px;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            padding: 40px;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 30px 60px -10px rgba(139, 92, 246, 0.15);
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .brand-badge {
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: #c084fc;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .title-text {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 40%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle-text {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Upload Area */
+        .upload-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 18px;
+            padding: 35px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.01);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary-glow);
+            background: rgba(139, 92, 246, 0.03);
+            box-shadow: inset 0 0 20px rgba(139, 92, 246, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 42px;
+            color: #a78bfa;
+            margin-bottom: 15px;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .upload-zone:hover .upload-icon {
+            transform: translateY(-5px);
+        }
+
+        .upload-text {
+            font-size: 15px;
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .upload-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Preview Box */
+        .preview-container {
+            display: none;
+            margin-top: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .preview-frame {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: inline-block;
+            max-width: 100%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .preview-image {
+            max-height: 240px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--secondary-glow), transparent);
+            box-shadow: 0 0 10px var(--secondary-glow);
+            animation: scan 2.5s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+
+        .clear-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .clear-btn:hover {
+            background: rgba(220, 38, 38, 0.8);
+            border-color: rgb(220, 38, 38);
+        }
+
+        /* Action Buttons */
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-glow) 0%, #6366f1 100%);
+            border: none;
+            color: white;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px -6px rgba(139, 92, 246, 0.4);
+            margin-top: 25px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -4px rgba(139, 92, 246, 0.5);
+            background: linear-gradient(135deg, #9333ea 0%, #4f46e5 100%);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Results Display */
+        .results-section {
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-image-box {
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            background: rgba(0, 0, 0, 0.2);
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .result-image {
+            max-width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .diagnosis-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 24px;
+            height: 100%;
+        }
+
+        .diagnosis-header {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .diagnosis-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tumor-detected {
+            color: #f43f5e; /* Rose */
+            text-shadow: 0 0 10px rgba(244, 63, 94, 0.2);
+        }
+
+        .tumor-not-detected {
+            color: #10b981; /* Emerald */
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .confidence-badge span {
+            color: #c084fc;
+        }
+
+        /* Class Probabilities Progress */
+        .prob-container {
+            margin-top: 25px;
+        }
+
+        .prob-item {
+            margin-bottom: 18px;
+        }
+
+        .prob-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .prob-name {
+            color: var(--text-primary);
+        }
+
+        .prob-val {
+            color: var(--text-secondary);
+        }
+
+        .prob-bar-bg {
+            background: rgba(255, 255, 255, 0.06);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .prob-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            width: 0%; /* Animated in via JS */
+            transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Custom Gradients for classes */
+        .bar-glioma {
+            background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+        }
+
+        .bar-meningioma {
+            background: linear-gradient(90deg, #ec4899 0%, #8b5cf6 100%);
+            box-shadow: 0 0 10px rgba(236, 72, 153, 0.3);
+        }
+
+        .bar-notumor {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .bar-pituitary {
+            background: linear-gradient(90deg, #f59e0b 0%, #eab308 100%);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+        }
+
+        .reset-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Alerts */
+        .neon-alert {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.05);
+        }
+
+        .neon-alert-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+
+    <div class="main-container">
+        <div class="glass-card shadow-lg">
+
+            <!-- Brand Header -->
+            <div class="brand-header">
+                <span class="brand-badge">Medical AI Diagnostic</span>
+                <h1 class="title-text">NeuroScan AI</h1>
+                <p class="subtitle-text">Deep Learning system for classifying Brain Tumors (Glioma, Meningioma, Pituitary) or confirming No Tumor from MRI scans.</p>
+            </div>
+
+            <!-- Error Notification -->
+            {% if error %}
+            <div class="neon-alert">
+                <span class="neon-alert-icon">⚠️</span>
+                <div>{{ error }}</div>
+            </div>
+            {% endif %}
+
+            <!-- Prediction Results Mode -->
+            {% if prediction_made %}
+            <div class="results-section">
+                <div class="row g-4 align-items-stretch">
+                    
+                    <!-- Left: Uploaded Image Preview -->
+                    <div class="col-lg-5">
+                        <div class="result-image-box h-100 d-flex flex-column justify-content-center">
+                            <div class="position-relative">
+                                <img src="{{ image_url }}?t={{ timestamp }}" alt="MRI Scan" class="result-image img-fluid">
+                                <div class="scan-line"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Diagnosis & Probability Details -->
+                    <div class="col-lg-7">
+                        <div class="diagnosis-card">
+                            <div class="diagnosis-header">Analysis Result</div>
+                            
+                            <h2 class="diagnosis-title {% if result == 'No Tumor' %}tumor-not-detected{% else %}tumor-detected{% endif %}">
+                                {% if result == 'No Tumor' %}
+                                    🟢 {{ result }} Detected
+                                {% else %}
+                                    🔴 {{ result }} Detected
+                                {% endif %}
+                            </h2>
+
+                            <div class="confidence-badge">
+                                Model Confidence: <span>{{ confidence }}%</span>
+                            </div>
+
+                            <!-- Probability breakdown progress bars -->
+                            <div class="prob-container">
+                                <div class="diagnosis-header" style="font-size: 11px; margin-bottom: 15px;">Probability Distribution</div>
+                                
+                                {% for cls in class_probs %}
+                                <div class="prob-item">
+                                    <div class="prob-labels">
+                                        <span class="prob-name">{{ cls.class_name }}</span>
+                                        <span class="prob-val">{{ cls.prob }}%</span>
+                                    </div>
+                                    <div class="prob-bar-bg">
+                                        <div class="prob-bar-fill 
+                                            {% if cls.class_name == 'Glioma' %}bar-glioma
+                                            {% elif cls.class_name == 'Meningioma' %}bar-meningioma
+                                            {% elif cls.class_name == 'No Tumor' %}bar-notumor
+                                            {% else %}bar-pituitary
+                                            {% endif %}"
+                                             data-width="{{ cls.prob }}%">
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <a href="/" class="btn reset-btn">
+                                🔄 Upload New Scan
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Upload Input Mode -->
+            {% else %}
+            <div class="upload-section">
+                <form action="/predict" method="POST" enctype="multipart/form-data" id="uploadForm">
+                    
+                    <div class="upload-zone" id="dropzone">
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text" id="dropzoneText">Drag and drop MRI scan here or click to browse</div>
+                        <div class="upload-hint">Supports PNG, JPG, JPEG, JFIF, WEBP, BMP, TIFF (will be resized to 128x128)</div>
+                        <input type="file" name="file" class="file-input" id="fileInput" accept="image/*" required>
+                    </div>
+
+                    <!-- Selected Image Preview -->
+                    <div class="preview-container" id="previewContainer">
+                        <div class="preview-frame">
+                            <img id="imagePreview" class="preview-image" src="" alt="Selected MRI Preview">
+                            <div class="scan-line"></div>
+                            <div class="clear-btn" id="clearBtn" title="Remove image">✕</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn submit-btn" id="submitBtn">
+                        🔍 Analyze MRI Scan
+                    </button>
+
+                </form>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom Frontend Interaction Scripts -->
+    <script>
+        // Animate the progress bars on results page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const fills = document.querySelectorAll('.prob-bar-fill');
+            // Slight timeout to let the page render, enabling the transition animation
+            setTimeout(() => {
+                fills.forEach(fill => {
+                    const widthVal = fill.getAttribute('data-width');
+                    fill.style.width = widthVal;
+                });
+            }, 150);
+        });
+
+        // Scripting for the upload input preview
+        const fileInput = document.getElementById('fileInput');
+        if (fileInput) {
+            const dropzone = document.getElementById('dropzone');
+            const dropzoneText = document.getElementById('dropzoneText');
+            const previewContainer = document.getElementById('previewContainer');
+            const imagePreview = document.getElementById('imagePreview');
+            const clearBtn = document.getElementById('clearBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Drag and drop styles
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.add('dragover');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove('dragover');
+                }, false);
+            });
+
+            fileInput.addEventListener('change', function() {
+                showPreview(this.files[0]);
+            });
+
+            clearBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                resetUpload();
+            });
+
+            function showPreview(file) {
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                        previewContainer.style.display = 'block';
+                        dropzoneText.textContent = file.name;
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            function resetUpload() {
+                fileInput.value = '';
+                imagePreview.src = '';
+                previewContainer.style.display = 'none';
+                dropzoneText.textContent = 'Drag and drop MRI scan here or click to browse';
+            }
+        }
+    </script>
+</body>
+</html>
